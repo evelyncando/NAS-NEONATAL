@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora NAS Neonatal Oficial</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 20px; background-color: #f4f7f6; color: #333; }
+        .container { max-width: 900px; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); margin: 0 auto; }
+        h1, h2 { text-align: center; color: #0056b3; }
+        .meta-data { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 25px; padding: 15px; background: #eef2f7; border-radius: 6px; }
+        .meta-data label { font-weight: bold; font-size: 14px; }
+        .meta-data input { width: 90%; padding: 6px; border: 1px solid #ccc; border-radius: 4px; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 25px; background: white; }
+        th, td { border: 1px solid #cfd8dc; padding: 10px; text-align: left; }
+        th { background-color: #0056b3; color: white; }
+        .group-header { background-color: #e3f2fd; font-weight: bold; color: #0d47a1; }
+        .radio-indent { padding-left: 20px; }
+        .result-box { background: #0056b3; color: white; padding: 20px; border-radius: 6px; text-align: center; font-size: 20px; margin-top: 20px; }
+        .classification { font-weight: bold; font-size: 24px; margin-top: 10px; color: #ffeb3b; }
+        .btn-clear { background-color: #d32f2f; color: white; border: none; padding: 10px 20px; font-size: 16px; border-radius: 4px; cursor: pointer; display: block; margin: 20px auto; }
+        .btn-clear:hover { background-color: #b71c1c; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Escala NAS Neonatal</h1>
+    <h2>Hoja de Registro Digital y Cálculo Automatizado</h2>
+    
+    <div class="meta-data">
+        <div><label>Fecha:</label><input type="date"></div>
+        <div><label>Nombre Neonato:</label><input type="text" placeholder="Ej. Recién Nacido X"></div>
+        <div><label>Cuna/Incubadora:</label><input type="text" placeholder="Ej. 04"></div>
+        <div><label>Peso (g):</label><input type="number" placeholder="Ej. 1250"></div>
+    </div>
+
+    <form id="nasForm">
+        <table>
+            <thead>
+                <tr>
+                    <th style="width: 8%;">Ítem</th>
+                    <th>Actividad e Indicador Clínico Neonatal</th>
+                    <th style="width: 10%; text-align: center;">Puntos</th>
+                    <th style="width: 12%; text-align: center;">Selección</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- ITEM 1 -->
+                <tr class="group-header"><td colspan="4">1. MONITORIZACIÓN Y CONSTANTES VITALES (Seleccionar una sola opción)</td></tr>
+                <tr><td>1a</td><td class="radio-indent">Monitoreo de rutina por hora, cálculo de balance hídrico estándar.</td><td align="center">4.5</td><td align="center"><input type="radio" name="item1" value="4.5" onchange="calcularNAS()"></td></tr>
+                <tr><td>1b</td><td class="radio-indent">Presencia en cuna de 2 a 4 h (ajuste frecuente de FiO₂ / apneas).</td><td align="center">12.1</td><td align="center"><input type="radio" name="item1" value="12.1" onchange="calcularNAS()"></td></tr>
+                <tr><td>1c</td><td class="radio-indent">Presencia en cuna > 4 h (inestabilidad crítica extrema, monitoreo continuo).</td><td align="center">19.6</td><td align="center"><input type="radio" name="item1" value="19.6" onchange="calcularNAS()"></td></tr>
+
+                <!-- ITEM 2 Y 3 -->
+                <tr class="group-header"><td colspan="4">PROCEDIMIENTOS Y MEDICACIÓN DE RUTINA</td></tr>
+                <tr><td>2</td><td><b>PROCEDIMIENTOS DE LABORATORIO:</b> Tomas de gases, bilis, cultivos, tamiz.</td><td align="center">4.3</td><td align="center"><input type="checkbox" name="item2" value="4.3" onchange="calcularNAS()"></td></tr>
+                <tr><td>3</td><td><b>MEDICACIÓN:</b> Antibióticos, sedantes o infusiones por cualquier vía.</td><td align="center">5.6</td><td align="center"><input type="checkbox" name="item3" value="5.6" onchange="calcularNAS()"></td></tr>
+
+                <!-- ITEM 4 -->
+                <tr class="group-header"><td colspan="4">4. PROCEDIMIENTOS DE HIGIENE (Seleccionar una sola opción)</td></tr>
+                <tr><td>4a</td><td class="radio-indent">Aseo de rutina (cambio de pañal estándar, aseo ocular o de cordón).</td><td align="center">4.1</td><td align="center"><input type="radio" name="item4" value="4.1" onchange="calcularNAS()"></td></tr>
+                <tr><td>4b</td><td class="radio-indent">Higiene compleja (neonato &lt;1,500g, fijación de tubos o curación >2 h).</td><td align="center">16.5</td><td align="center"><input type="radio" name="item4" value="16.5" onchange="calcularNAS()"></td></tr>
+
+                <!-- ITEM 5 -->
+                <tr class="group-header"><td colspan="4">CUIDADO DE DRENAJES</td></tr>
+                <tr><td>5</td><td><b>CUIDADO DE DRENAJES:</b> Vigilancia de sondas pleurales o drenajes quirúrgicos.</td><td align="center">1.8</td><td align="center"><input type="checkbox" name="item5" value="1.8" onchange="calcularNAS()"></td></tr>
+
+                <!-- ITEM 6 -->
+                <tr class="group-header"><td colspan="4">6. MOVILIZACIÓN Y POSICIONAMIENTO (Seleccionar una sola opción)</td></tr>
+                <tr><td>6a</td><td class="radio-indent">Cambios posturales de rutina en incubadora o nidos simples.</td><td align="center">5.5</td><td align="center"><input type="radio" name="item6" value="5.5" onchange="calcularNAS()"></td></tr>
+                <tr><td>6b</td><td class="radio-indent">Protocolo de manipulación mínima estricto o pronación asistida ≥ 2 personas.</td><td align="center">12.4</td><td align="center"><input type="radio" name="item6" value="12.4" onchange="calcularNAS()"></td></tr>
+
+                <!-- ITEM 7 -->
+                <tr class="group-header"><td colspan="4">7. SOPORTE A FAMILIARES (Seleccionar una sola opción)</td></tr>
+                <tr><td>7a</td><td class="radio-indent">Apoyo normal (información de rutina o educación breve &lt; 1 hora).</td><td align="center">4.0</td><td align="center"><input type="radio" name="item7" value="4.0" onchange="calcularNAS()"></td></tr>
+                <tr><td>7b</td><td class="radio-indent">Apoyo complejo (crisis por prematurez, duelo, método canguro ≥ 1 hora).</td><td align="center">32.0</td><td align="center"><input type="radio" name="item7" value="32.0" onchange="calcularNAS()"></td></tr>
+
+                <!-- ITEM 8 -->
+                <tr class="group-header"><td colspan="4">8. TAREAS ADMINISTRATIVAS Y DE GESTIÓN (Seleccionar una sola opción)</td></tr>
+                <tr><td>8a</td><td class="radio-indent">Registro clínico de rutina físico/electrónico, entrega de turno estándar.</td><td align="center">4.2</td><td align="center"><input type="radio" name="item8" value="4.2" onchange="calcularNAS()"></td></tr>
+                <tr><td>8b</td><td class="radio-indent">Tareas complejas (coordinación de traslado externo o recepción de RCP).</td><td align="center">23.2</td><td align="center"><input type="radio" name="item8" value="23.2" onchange="calcularNAS()"></td></tr>
+
+                <!-- SOPORTE AVANZADO (9 al 23) -->
+                <tr class="group-header"><td colspan="4">INTERVENCIONES Y SOPORTE TERAPÉUTICO AVANZADO</td></tr>
+                <tr><td>9</td><td><b>VENTILACIÓN ASISTIDA:</b> Cualquier tipo (VM, VAFO, CPAP nasal, alto flujo).</td><td align="center">1.4</td><td align="center"><input type="checkbox" name="item9" value="1.4" onchange="calcularNAS()"></td></tr>
+                <tr><td>10</td><td><b>CUIDADOS RESPIRATORIOS:</b> Aspiración de secreciones o fisioterapia.</td><td align="center">1.4</td><td align="center"><input type="checkbox" name="item10" value="1.4" onchange="calcularNAS()"></td></tr>
+                <tr><td>11</td><td><b>MEDICAMENTOS VASOACTIVOS:</b> Infusión continua (Dopamina, Dobutamina, etc).</td><td align="center">1.2</td><td align="center"><input type="checkbox" name="item11" value="1.2" onchange="calcularNAS()"></td></tr>
+                <tr><td>12</td><td><b>REPOSICIÓN DE LÍQUIDOS:</b> Transfusión de plasma, glóbulos rojos o expansores.</td><td align="center">4.0</td><td align="center"><input type="checkbox" name="item12" value="4.0" onchange="calcularNAS()"></td></tr>
+                <tr><td>13</td><td><b>MONITOREO HEMODINÁMICO INVASIVO:</b> Uso de catéter umbilical arterial o PVC.</td><td align="center">4.6</td><td align="center"><input type="checkbox" name="item13" value="4.6" onchange="calcularNAS()"></td></tr>
+                <tr><td>14</td><td><b>REANIMACIÓN CARDIOPULMONAR:</b> Maniobras de RCP o adrenalina en bolo en 24h.</td><td align="center">4.4</td><td align="center"><input type="checkbox" name="item14" value="4.4" onchange="calcularNAS()"></td></tr>
+                <tr><td>15</td><td><b>MEDICIÓN ESTRICTA DE DIURESIS:</b> Pesaje milimétrico de pañales hora por hora.</td><td align="center">7.0</td><td align="center"><input type="checkbox" name="item15" value="7.0" onchange="calcularNAS()"></td></tr>
+                <tr><td>16</td><td><b>TÉCNICAS DE DEPURACIÓN EXTRARENAL:</b> Manejo de diálisis peritoneal neonatal.</td><td align="center">7.7</td><td align="center"><input type="checkbox" name="item16" value="7.7" onchange="calcularNAS()"></td></tr>
+                <tr><td>17</td><td><b>MONITOREO DEL SISTEMA NERVIOSO:</b> Sedación profunda, CFM o EEG continuo.</td><td align="center">1.6</td><td align="center"><input type="checkbox" name="item17" value="1.6" onchange="calcularNAS()"></td></tr>
+                <tr><td>18</td><td><b>NUTRICIÓN ARTIFICIAL:</b> NPT o Enteral por Sonda Oro/Nasogástrica.</td><td align="center">1.3</td><td align="center"><input type="checkbox" name="item18" value="1.3" onchange="calcularNAS()"></td></tr>
+                
+                <!-- ÍTEMS 19 AL 23 -->
+                <tr><td>19</td><td><b>INTERVENCIONES METABÓLICAS:</b> Manejo activo de acidosis grave o hipoglicemia.</td><td align="center">11.3</td><td align="center"><input type="checkbox" name="item19" value="11.3" onchange="calcularNAS()"></td></tr>
+                <tr><td>20</td><td><b>PROCEDIMIENTOS FUERA DE LA UCI:</b> Acompañamiento a quirófano central o TAC.</td><td align="center">2.8</td><td align="center"><input type="checkbox" name="item20" value="2.8" onchange="calcularNAS()"></td></tr>
+                <tr><td>21</td><td><b>PROCEDIMIENTOS DENTRO DE LA UCI:</b> Asistencia en colocación de PICC o umbilical.</td><td align="center">2.8</td><td align="center"><input type="checkbox" name="item21" value="2.8" onchange="calcularNAS()"></td></tr>
+                <tr><td>22</td><td><b>INTERVENCIONES ESPECÍFICAS:</b> Cuna de aislamiento infectocontagioso.</td><td align="center">5.0</td><td align="center"><input type="checkbox" name="item22" value="5.0" onchange="calcularNAS()"></td></tr>
+                <tr><td>23</td><td><b>INTERVENCIONES COMPLEJAS:</b> Uso de ECMO neonatal.</td><td align="center">31.8</td><td align="center"><input type="checkbox" name="item23" value="31.8" onchange="calcularNAS()"></td></tr>
+            </tbody>
+        </table>
+    </form>
+
+    <div class="result-box">
+        <div>PUNTUACIÓN TOTAL DEL PACIENTE: <b id="totalPoints">0.0</b> puntos</div>
+        <div class="classification" id="careLevel">🟢 CUIDADO BÁSICO (&lt; 50 puntos)</div>
+    </div>
+    
+    <button class="btn-clear" onclick="resetForm()">Reiniciar Calculadora</button>
+</div>
+
+<script>
+    function calcularNAS() {
+        var total = 0;
+        
+        // 1. Sumar los grupos excluyentes (Radio Buttons)
+        var radios = ['item1', 'item4', 'item6', 'item7', 'item8'];
+        for (var i = 0; i < radios.length; i++) {
+            var name = radios[i];
+            var selected = document.querySelector('input[name="' + name + '"]:checked');
+            if (selected) {
+                total += parseFloat(selected.value);
+            }
+        }
+
+        // 2. Sumar todas las casillas individuales (Checkboxes)
+        var checkboxes = [
+            'item2', 'item3', 'item5', 'item9', 'item10', 
+            'item11', 'item12', 'item13', 'item14', 'item15', 
+            'item16', 'item17', 'item18', 'item19', 'item20', 
+            'item21', 'item22', 'item23'
+        ];
+        for (var j = 0; j < checkboxes.length; j++) {
+            var cbName = checkboxes[j];
+            var el = document.querySelector('input[name="' + cbName + '"]');
+            if (el && el.checked) {
+                total += parseFloat(el.value);
+            }
+        }
+
+        // 3. Redondear a un solo decimal
+        total = Math.round(total * 10) / 10;
+        document.getElementById('totalPoints').innerText = total.toFixed(1);
+
+        // 4. Evaluar la clasificación de 3 niveles estricta
+        var levelText = "";
+        if (total < 50) {
+            levelText = "🟢 CUIDADO BÁSICO (< 50 puntos)";
+        } else if (total >= 50 && total <= 75) {
+            levelText = "🟡 CUIDADO INTERMEDIO (50 - 75 puntos)";
+        } else {
+            levelText = "🔴 CUIDADO INTENSIVO (> 75 puntos)";
+        }
+        document.getElementById('careLevel').innerText = levelText;
+    }
+
+    function resetForm() {
+        document.getElementById('nasForm').reset();
+        calcularNAS();
+    }
+</script>
+
+</body>
+</html>
